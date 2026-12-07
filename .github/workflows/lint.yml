@@ -1,0 +1,36 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install zsh, shellcheck, and PyYAML
+        run: sudo apt-get update -q && sudo apt-get install -y -q zsh shellcheck python3-yaml
+      - name: Extract and check the files in setup.md
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tr -d '\r' <setup.md | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >out/extract.sh
+          . out/extract.sh
+          for f in bootstrap-wsl.sh profile.sh msedge-windows chrome-devtools-mcp-edge copilot-setup.sh copilot-export.sh devbox-tunnel.zsh devbox.yaml; do
+            extract "$f" setup.md "out/$f"
+          done
+          for f in extract.sh bootstrap-wsl.sh profile.sh msedge-windows chrome-devtools-mcp-edge copilot-setup.sh copilot-export.sh; do
+            bash -n "out/$f"
+          done
+          for f in devbox-tunnel.zsh profile.sh; do
+            zsh -n "out/$f"
+          done
+          shellcheck -s bash out/extract.sh out/bootstrap-wsl.sh out/profile.sh out/msedge-windows \
+            out/chrome-devtools-mcp-edge out/copilot-setup.sh out/copilot-export.sh
+          python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' out/devbox.yaml

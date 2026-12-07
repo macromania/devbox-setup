@@ -1,0 +1,4 @@
+# Values files hold a person's settings; they belong in the folder shared with the box, never here.
+my-values.md
+values.env
+.DS_Store
