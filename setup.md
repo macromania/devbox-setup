@@ -592,8 +592,9 @@ if [ "$with_devtunnel" = 1 ]; then
   [[ $tunnel_id =~ ^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$ ]] ||
     bad "--with-devtunnel needs --tunnel-id: 3 to 50 lowercase letters, digits and dashes"
   [ -f "$ssh_key" ] || bad "--with-devtunnel needs --ssh-key with the Mac's public key"
-  [[ $ssh_port =~ ^[0-9]+$ ]] && [ "$ssh_port" -ge 1024 ] && [ "$ssh_port" -le 65535 ] ||
+  if ! [[ $ssh_port =~ ^[0-9]+$ ]] || [ "$ssh_port" -lt 1024 ] || [ "$ssh_port" -gt 65535 ]; then
     bad "--ssh-port must be a number from 1024 to 65535"
+  fi
 fi
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -650,8 +651,9 @@ case $(uname -r) in
 esac
 # shellcheck source=/dev/null
 . /etc/os-release
-[ "${ID:-}" = ubuntu ] && [ "${VERSION_ID:-}" = 24.04 ] ||
+if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != 24.04 ]; then
   die "this needs Ubuntu 24.04; found ${PRETTY_NAME:-an unknown system}"
+fi
 arch=$(dpkg --print-architecture)
 [ "$arch" = amd64 ] || die "the pinned downloads are for amd64; this machine is $arch"
 echo "WSL2, Ubuntu 24.04, $arch; checkout $checkout"
