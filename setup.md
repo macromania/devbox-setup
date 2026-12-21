@@ -73,10 +73,15 @@ Names used below:
 - In PowerShell, set `$env:WSL_UTF8 = "1"` first, so that `wsl.exe` prints readable text.
 - PowerShell, `wsl.exe`, and bash each read quotes and `$`.
   - Run a Linux command that has neither as `wsl.exe -d Ubuntu-24.04 -e <program> <arguments>`.
-  - Write any other Linux command to a file `<setup>\run\<name>.sh` with LF line endings. Run it
-    as `wsl.exe -d Ubuntu-24.04 -e bash <setup-linux>/run/<name>.sh`, with `-u root` only where a
+  - Write any other Linux command to a file `<setup>\run\<name>.sh` with LF line endings.
+    PowerShell writes CRLF, and bash then reads each carriage return as part of the line
+    (`set: pipefail\r: invalid option name`). So before each run, remove them with
+    `wsl.exe -d Ubuntu-24.04 -e sed -i s/\r// <setup-linux>/run/<name>.sh`. Then run it as
+    `wsl.exe -d Ubuntu-24.04 -e bash <setup-linux>/run/<name>.sh`, with `-u root` only where a
     step says so.
-  - From step A6 on, start each such file with `. "$HOME/.config/devbox/profile.sh"`.
+  - From step A6 on, run every Linux command from such a file, even one without quotes or `$`,
+    and start the file with `. "$HOME/.config/devbox/profile.sh"`. Only the profile puts Node.js
+    and `~/.local/bin` on `PATH`. Run directly, A9 fails with `npx: command not found`.
 
 ## A0. Values
 
@@ -152,7 +157,7 @@ As `<user>`, in one run file:
 set -euo pipefail
 src=<setup-linux>/setup.md
 mkdir -p "$HOME/devbox"
-tr -d '\r' <"$src" | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >"$HOME/devbox/extract.sh"
+awk '{sub(/\r$/, "")} /^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' "$src" >"$HOME/devbox/extract.sh"
 [ -s "$HOME/devbox/extract.sh" ]
 . "$HOME/devbox/extract.sh"
 for f in bootstrap-wsl.sh profile.sh msedge-windows chrome-devtools-mcp-edge copilot-setup.sh; do
@@ -238,8 +243,18 @@ commands, so those tokens don't exist yet while the commands run.
 1. Ask the user to open "Ubuntu 24.04", run these commands, and tell you when they're done:
    - `gh auth login --hostname github.com`: choose HTTPS and the browser, and sign in as
      `DEVBOX_GH_USER`.
-   - For `devtunnel`: `devtunnel user login -d`. They open the link it shows, enter its code, and
-     sign in with the account they use for `devtunnel` on the Mac.
+   - For `devtunnel`, these two lines. They sign in in the browser with the account they use for
+     `devtunnel` on the Mac:
+
+     ```
+     mkdir -p ~/devbox/edge-open && ln -sf "$(command -v msedge-windows || command -v wslview)" ~/devbox/edge-open/xdg-open
+     PATH=~/devbox/edge-open:$PATH devtunnel user login
+     ```
+
+     Not `-d`: Conditional Access can block device code sign-in, as it does in the Microsoft
+     tenant. The `PATH` prefix matters because `devtunnel` opens its sign-in page with `xdg-open`,
+     which doesn't read `BROWSER`. With `chrome`, `xdg-open` picks Chrome in Linux, which isn't a
+     managed browser, so the sign-in fails there.
 2. Check with `gh auth status --hostname github.com` that `DEVBOX_GH_USER` is listed.
 3. For `devtunnel`, run step A5's bootstrap command again. It must print
    "the tunnel <tunnel> carries 127.0.0.1:<port>".
@@ -248,6 +263,10 @@ commands, so those tokens don't exist yet while the commands run.
    ```
    gh auth token --hostname github.com --user <DEVBOX_GH_USER> | copilot login --with-token
    ```
+
+   If Copilot CLI refuses that token, ask the user to run
+   `PATH=~/devbox/edge-open:$PATH copilot login --web-flow` in "Ubuntu 24.04" and sign in as
+   `DEVBOX_GH_USER`.
 
 ## A9. Copilot setup
 
@@ -338,7 +357,7 @@ order. The user downloaded this file and checked its hash; call its path `<file>
 
    ```
    mkdir -p ~/devbox-setup
-   tr -d '\r' <"<file>" | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >~/devbox-setup/extract.sh
+   awk '{sub(/\r$/, "")} /^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' "<file>" >~/devbox-setup/extract.sh
    [ -s ~/devbox-setup/extract.sh ]
    ```
 
@@ -935,6 +954,8 @@ if [ "$with_devtunnel" = 1 ]; then
     sudo install -m 0644 "$work/sshd.conf" /etc/ssh/sshd_config.d/01-devbox-tunnel.conf
     sshd_changed=1
   fi
+  # sshd -t needs /run/sshd, which ssh.service creates only when it starts (RuntimeDirectory).
+  sudo install -d -m 0755 /run/sshd
   sudo /usr/sbin/sshd -t
   # Ubuntu 24.04 starts sshd from ssh.socket on port 22; the service reads the port above.
   if systemctl is-enabled --quiet ssh.socket 2>/dev/null || systemctl is-active --quiet ssh.socket; then
