@@ -79,7 +79,9 @@ Names used below:
     `wsl.exe -d Ubuntu-24.04 -e sed -i s/\r// <setup-linux>/run/<name>.sh`. Then run it as
     `wsl.exe -d Ubuntu-24.04 -e bash <setup-linux>/run/<name>.sh`, with `-u root` only where a
     step says so.
-  - From step A6 on, start each such file with `. "$HOME/.config/devbox/profile.sh"`.
+  - From step A6 on, run every Linux command from such a file, even one without quotes or `$`,
+    and start the file with `. "$HOME/.config/devbox/profile.sh"`. Only the profile puts Node.js
+    and `~/.local/bin` on `PATH`. Run directly, A9 fails with `npx: command not found`.
 
 ## A0. Values
 
