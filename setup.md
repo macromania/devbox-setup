@@ -243,8 +243,18 @@ commands, so those tokens don't exist yet while the commands run.
 1. Ask the user to open "Ubuntu 24.04", run these commands, and tell you when they're done:
    - `gh auth login --hostname github.com`: choose HTTPS and the browser, and sign in as
      `DEVBOX_GH_USER`.
-   - For `devtunnel`: `devtunnel user login -d`. They open the link it shows, enter its code, and
-     sign in with the account they use for `devtunnel` on the Mac.
+   - For `devtunnel`, these two lines. They sign in in the browser with the account they use for
+     `devtunnel` on the Mac:
+
+     ```
+     mkdir -p ~/devbox/edge-open && ln -sf "$(command -v msedge-windows || command -v wslview)" ~/devbox/edge-open/xdg-open
+     PATH=~/devbox/edge-open:$PATH devtunnel user login
+     ```
+
+     Not `-d`: Conditional Access can block device code sign-in, as it does in the Microsoft
+     tenant. The `PATH` prefix matters because `devtunnel` opens its sign-in page with `xdg-open`,
+     which doesn't read `BROWSER`. With `chrome`, `xdg-open` picks Chrome in Linux, which isn't a
+     managed browser, so the sign-in fails there.
 2. Check with `gh auth status --hostname github.com` that `DEVBOX_GH_USER` is listed.
 3. For `devtunnel`, run step A5's bootstrap command again. It must print
    "the tunnel <tunnel> carries 127.0.0.1:<port>".
@@ -253,6 +263,10 @@ commands, so those tokens don't exist yet while the commands run.
    ```
    gh auth token --hostname github.com --user <DEVBOX_GH_USER> | copilot login --with-token
    ```
+
+   If Copilot CLI refuses that token, ask the user to run
+   `PATH=~/devbox/edge-open:$PATH copilot login --web-flow` in "Ubuntu 24.04" and sign in as
+   `DEVBOX_GH_USER`.
 
 ## A9. Copilot setup
 
