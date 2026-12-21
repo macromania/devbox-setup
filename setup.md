@@ -938,6 +938,8 @@ if [ "$with_devtunnel" = 1 ]; then
     sudo install -m 0644 "$work/sshd.conf" /etc/ssh/sshd_config.d/01-devbox-tunnel.conf
     sshd_changed=1
   fi
+  # sshd -t needs /run/sshd, which ssh.service creates only when it starts (RuntimeDirectory).
+  sudo install -d -m 0755 /run/sshd
   sudo /usr/sbin/sshd -t
   # Ubuntu 24.04 starts sshd from ssh.socket on port 22; the service reads the port above.
   if systemctl is-enabled --quiet ssh.socket 2>/dev/null || systemctl is-active --quiet ssh.socket; then
