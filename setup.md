@@ -155,7 +155,7 @@ As `<user>`, in one run file:
 set -euo pipefail
 src=<setup-linux>/setup.md
 mkdir -p "$HOME/devbox"
-tr -d '\r' <"$src" | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >"$HOME/devbox/extract.sh"
+awk '{sub(/\r$/, "")} /^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' "$src" >"$HOME/devbox/extract.sh"
 [ -s "$HOME/devbox/extract.sh" ]
 . "$HOME/devbox/extract.sh"
 for f in bootstrap-wsl.sh profile.sh msedge-windows chrome-devtools-mcp-edge copilot-setup.sh; do
@@ -341,7 +341,7 @@ order. The user downloaded this file and checked its hash; call its path `<file>
 
    ```
    mkdir -p ~/devbox-setup
-   tr -d '\r' <"<file>" | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >~/devbox-setup/extract.sh
+   awk '{sub(/\r$/, "")} /^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' "<file>" >~/devbox-setup/extract.sh
    [ -s ~/devbox-setup/extract.sh ]
    ```
 

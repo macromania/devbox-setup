@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          tr -d '\r' <setup.md | awk '/^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' >out/extract.sh
+          awk '{sub(/\r$/, "")} /^```sh file=extract\.sh$/ {on=1; next} on && /^```$/ {exit} on' setup.md >out/extract.sh
           . out/extract.sh
           for f in bootstrap-wsl.sh profile.sh msedge-windows chrome-devtools-mcp-edge copilot-setup.sh copilot-export.sh devbox-tunnel.zsh devbox.yaml; do
             extract "$f" setup.md "out/$f"
