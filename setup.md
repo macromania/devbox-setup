@@ -73,8 +73,11 @@ Names used below:
 - In PowerShell, set `$env:WSL_UTF8 = "1"` first, so that `wsl.exe` prints readable text.
 - PowerShell, `wsl.exe`, and bash each read quotes and `$`.
   - Run a Linux command that has neither as `wsl.exe -d Ubuntu-24.04 -e <program> <arguments>`.
-  - Write any other Linux command to a file `<setup>\run\<name>.sh` with LF line endings. Run it
-    as `wsl.exe -d Ubuntu-24.04 -e bash <setup-linux>/run/<name>.sh`, with `-u root` only where a
+  - Write any other Linux command to a file `<setup>\run\<name>.sh` with LF line endings.
+    PowerShell writes CRLF, and bash then reads each carriage return as part of the line
+    (`set: pipefail\r: invalid option name`). So before each run, remove them with
+    `wsl.exe -d Ubuntu-24.04 -e sed -i s/\r// <setup-linux>/run/<name>.sh`. Then run it as
+    `wsl.exe -d Ubuntu-24.04 -e bash <setup-linux>/run/<name>.sh`, with `-u root` only where a
     step says so.
   - From step A6 on, start each such file with `. "$HOME/.config/devbox/profile.sh"`.
 
