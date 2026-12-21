@@ -24,14 +24,14 @@ Linux.
 1. **On your Mac (optional, first):** in Copilot CLI, paste:
 
    ```
-   Download https://raw.githubusercontent.com/macromania/devbox-setup/f0259a1131136401b5ff7e943cbbb360e0cf90e4/setup.md with curl to ~/devbox-setup/setup.md, check that shasum -a 256 gives 061be01dddc75c15e8c9cf0290e8384e827efbb0280dda15f4604c43b3a1d273, read it, and follow Part B.
+   Download https://raw.githubusercontent.com/macromania/devbox-setup/4835a495ea7044df00f6d4f857ebba505a82e50e/setup.md with curl to ~/devbox-setup/setup.md, check that shasum -a 256 gives 6e0ed3bcb3d98da518616e90e9f2e6fb27af5a492d7c86e0adba88fbfe709c5c, read it, and follow Part B.
    ```
 
 2. **On the Windows machine:** install Copilot CLI with `winget install GitHub.Copilot`, start it,
    and paste:
 
    ```
-   Download https://raw.githubusercontent.com/macromania/devbox-setup/f0259a1131136401b5ff7e943cbbb360e0cf90e4/setup.md with curl.exe to %LOCALAPPDATA%\devbox-setup\setup.md, check that Get-FileHash gives SHA-256 061be01dddc75c15e8c9cf0290e8384e827efbb0280dda15f4604c43b3a1d273, read it, and follow Part A.
+   Download https://raw.githubusercontent.com/macromania/devbox-setup/4835a495ea7044df00f6d4f857ebba505a82e50e/setup.md with curl.exe to %LOCALAPPDATA%\devbox-setup\setup.md, check that Get-FileHash gives SHA-256 6e0ed3bcb3d98da518616e90e9f2e6fb27af5a492d7c86e0adba88fbfe709c5c, read it, and follow Part A.
    ```
 
 The address names one commit, and the hash proves that the file you run is the one this README
